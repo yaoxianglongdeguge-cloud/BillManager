@@ -53,6 +53,9 @@ public class AgentCommuniteImpl implements AgentCommunite {
     @Value("${spring.ai.openai.chat.options.model}")
     String modelName;
 
+    @Value("${spring.ai.openai.chat.options.reasoning-effort:}")
+    String reasoningEffort;
+
 
     @Override
     @Transactional
@@ -197,14 +200,19 @@ public class AgentCommuniteImpl implements AgentCommunite {
         choice.put("type", "function");
         choice.put("function", Map.of("name", toolName));
 
+        OpenAiChatOptions.Builder builder = OpenAiChatOptions.builder()
+                .model(modelName)
+                .temperature(0.0)
+                .toolChoice(choice);
+        if (reasoningEffort != null && !reasoningEffort.isBlank()) {
+            builder.reasoningEffort(reasoningEffort);
+        }
+
         ChatClient.ChatClientRequestSpec spec = chatClient.prompt()
                 .system(systemPrompt + guardPrompt)
                 .messages(history)
                 .user(message)
-                .options(OpenAiChatOptions.builder()
-                        .model(modelName)
-                        .temperature(0.0)
-                        .toolChoice(choice));
+                .options(builder);
 
         attachTools(spec, tools, toolContext, trace);
         return spec.call().content();
@@ -264,7 +272,8 @@ public class AgentCommuniteImpl implements AgentCommunite {
             return false;
         }
         return Pattern.compile("我一般|我平时|我通常|我习惯|我经常|一般都|平时都|经常用|"
-                + "不吃|爱吃|不喜欢|喜欢用|默认用|以后都|以后别|记住|我的偏好|什么偏好")
+                + "不吃|爱吃|爱喝|爱用|常喝|常吃|常去|不喜欢|喜欢用|默认用|以后都|以后别|"
+                + "记住|我的偏好|什么偏好")
                 .matcher(message).find();
     }
 
