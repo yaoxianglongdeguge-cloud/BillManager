@@ -1,0 +1,49 @@
+# ---------- 构建产物 ----------
+HELP.md
+target/
+build/
+out/
+*.jar
+*.war
+*.original
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ---------- Maven Wrapper ----------
+.mvn/wrapper/maven-wrapper.jar
+
+# ---------- IDE ----------
+.idea
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.apt_generated
+.factorypath
+.springBeans
+.sts4-cache
+
+# ---------- 敏感配置（绝对不能提交） ----------
+ai.env
+*.env
+!*.env.example
+*.pem
+*.key
+*.jks
+*.p12
+
+# ---------- 日志与临时文件 ----------
+logs/
+*.log
+*.log.*
+hs_err_pid*
+*.tmp
+*.bak
+
+# ---------- 系统文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini

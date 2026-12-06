@@ -1,0 +1,22 @@
+[Unit]
+Description=JavaSchoolWork Agent (5172)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/mryao/javaschoolwork-agent
+# 敏感信息（DB 账号密码、JWT 密钥、API Key）都在这个文件里，chmod 600
+EnvironmentFile=/home/mryao/javaschoolwork-agent/ai.env
+Environment=LANG=zh_CN.UTF-8
+Environment=AI_BASE_URL=https://api.deepseek.com/v1
+Environment=AI_MODEL=deepseek-chat
+Environment=DB_HOST=10.66.66.2
+Environment=DB_NAME=JavaSchoolWork
+ExecStart=/home/mryao/opt/jdk-17/bin/java -Xms256m -Xmx1024m -Dfile.encoding=UTF-8 -jar /home/mryao/javaschoolwork-agent/app.jar --server.port=5172 --server.address=0.0.0.0
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/home/mryao/logs/javaschoolwork-agent.log
+StandardError=append:/home/mryao/logs/javaschoolwork-agent.log
+
+[Install]
+WantedBy=default.target
