@@ -13,12 +13,12 @@ App（壳，装一次） ──启动──▶ WKWebView / Android WebView ─�
 
 | 组成 | 说明 |
 | --- | --- |
-| `capacitor.config.ts` | 配置里写死线上地址（`server.url`） |
+| `capacitor.config.json` | 配置里写死线上地址（`server.url`） |
 | `www/index.html` | 加载页：显示"正在连接服务…"，连上后跳转线上地址 |
 | `resources/` | 图标与启动图源文件（1024 图标、2732 启动图） |
 | `ios/`、`android/` | **不提交**，由 GitHub Actions 构建时生成 |
 
-改地址只需改 `capacitor.config.ts` 里的 `server.url` 和 `www/index.html` 里的 `TARGET`。
+改地址只需改 `capacitor.config.json` 里的 `server.url` 和 `www/index.html` 里的 `TARGET`。
 
 ---
 
@@ -111,7 +111,7 @@ App（壳，装一次） ──启动──▶ WKWebView / Android WebView ─�
 
 ## 七、想换成自己的域名
 
-1. 改 `capacitor.config.ts`：
+1. 改 `capacitor.config.json`：
    - `server.url`
    - `server.allowNavigation`
 2. 改 `www/index.html` 里的 `TARGET`
@@ -123,7 +123,7 @@ App（壳，装一次） ──启动──▶ WKWebView / Android WebView ─�
 
 ```
 mobile/
-├── capacitor.config.ts     # App 配置（包名、名字、线上地址、图标插件）
+├── capacitor.config.json     # App 配置（包名、名字、线上地址、图标插件）
 ├── package.json            # Capacitor 依赖
 ├── www/
 │   └── index.html          # 加载页（连不上时显示重试）
