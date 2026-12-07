@@ -22,7 +22,7 @@
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#0D1629",
+      "backgroundColor": "#080A0F",
       "showSpinner": false,
       "splashFullScreen": true,
       "splashImmersive": false
@@ -32,5 +32,6 @@
       "backgroundColor": "#0D1629",
       "overlaysWebView": false
     }
-  }
+  },
+  "backgroundColor": "#080A0F"
 }
