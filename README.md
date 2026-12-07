@@ -368,6 +368,10 @@ App 内不打包页面，启动时直接加载线上地址，因此**改网页�
 | `BillManager-unsigned.ipa` | GitHub Actions（macOS runner） | 未签名，需用爱思助手签名安装 |
 | `BillManager-debug.apk` | GitHub Actions（ubuntu runner） | 已用调试证书签名，可直接安装 |
 
+产物会以 GitHub Release 形式发布，手机浏览器打开
+<https://github.com/yaoxianglongdeguge-cloud/BillManager/releases/latest>
+即可直接下载 APK 安装，无需登录。
+
 ```bash
 # 触发构建：仓库 Actions 页面手动 Run workflow
 # 或推送 mobile/ 目录下的改动自动触发

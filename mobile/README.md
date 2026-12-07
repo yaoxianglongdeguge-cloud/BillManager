@@ -28,12 +28,19 @@ App（壳，装一次） ──启动──▶ WKWebView / Android WebView ─�
 
 打开 GitHub 仓库 → **Actions** → 左侧选：
 
-| 工作流 | 产物 | 跑多久 |
-| --- | --- | --- |
-| **Build iOS IPA (unsigned)** | `BillManager-unsigned.ipa` | 约 5~8 分钟 |
-| **Build Android APK** | `BillManager-debug.apk` | 约 4~6 分钟 |
+工作流只有一个：**Build Mobile (iOS + Android)**，里面三个 job：
 
-点 **Run workflow** → 绿色按钮。构建完在该次运行页面底部 **Artifacts** 里下载。
+| job | 产物 | 跑多久 |
+| --- | --- | --- |
+| `ios` | `BillManager-unsigned.ipa` | 约 2~3 分钟 |
+| `android` | `BillManager-debug.apk` | 约 2~3 分钟 |
+| `release` | 把两个文件挂到 **Release** | 约 20 秒 |
+
+点 **Run workflow** → 绿色按钮。构建完有两种下载方式：
+
+1. **手机直接下载（推荐）**：打开 <https://github.com/yaoxianglongdeguge-cloud/BillManager/releases/latest>
+   → 点 `BillManager-debug.apk` 直接安装（不用登录、不用解压）
+2. **Artifacts**：到那次运行页面底部下载 zip（需要登录，且要解压）
 
 > 推送到 `mobile/` 目录也会自动触发一次。
 
