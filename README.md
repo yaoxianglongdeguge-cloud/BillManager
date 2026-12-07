@@ -358,6 +358,24 @@ java -jar app.jar --server.port=5172 --server.address=0.0.0.0
 
 ---
 
+## 八、移动端 App（Capacitor 套壳）
+
+项目提供 Capacitor 外壳，可打包成 iOS（IPA）与 Android（APK）安装包。
+App 内不打包页面，启动时直接加载线上地址，因此**改网页不用重新发版**。
+
+| 产物 | 生成方式 | 说明 |
+| --- | --- | --- |
+| `BillManager-unsigned.ipa` | GitHub Actions（macOS runner） | 未签名，需用爱思助手签名安装 |
+| `BillManager-debug.apk` | GitHub Actions（ubuntu runner） | 已用调试证书签名，可直接安装 |
+
+```bash
+# 触发构建：仓库 Actions 页面手动 Run workflow
+# 或推送 mobile/ 目录下的改动自动触发
+```
+
+详细步骤（含爱思助手签名、权限信任、7 天有效期处理）见 [mobile/README.md](mobile/README.md)。
+
+
 ## 七、已知限制
 
 1. **无主动性**：不会主动提醒超支，需要用户发起对话

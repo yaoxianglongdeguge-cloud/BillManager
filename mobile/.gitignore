@@ -1,0 +1,6 @@
+# 原生工程由 GitHub Actions 现场生成，不提交
+node_modules/
+ios/
+android/
+*.ipa
+*.apk

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1629">
+<title>账单管家</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: radial-gradient(circle at 50% 30%, #1b2f55 0%, #0d1629 55%, #080d19 100%);
+    color: #e8eefc;
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .box { text-align: center; padding: 24px; }
+  .logo {
+    width: 84px; height: 84px; margin: 0 auto 18px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #5d8cff, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 700; color: #fff;
+    box-shadow: 0 12px 32px rgba(93, 140, 255, .35);
+  }
+  .name { font-size: 20px; font-weight: 600; letter-spacing: .5px; }
+  .sub { margin-top: 6px; font-size: 13px; color: #8fa4c8; }
+  .spinner {
+    width: 22px; height: 22px; margin: 26px auto 10px;
+    border: 2px solid rgba(143, 164, 200, .25);
+    border-top-color: #5d8cff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tip { font-size: 12.5px; color: #6f83a6; }
+  .retry {
+    display: none; margin: 18px auto 0;
+    padding: 10px 22px; border-radius: 10px; border: 0;
+    background: linear-gradient(160deg, #5d8cff, #8b5cf6);
+    color: #fff; font-size: 14px;
+  }
+  .retry.show { display: inline-block; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">账</div>
+    <div class="name">账单管家</div>
+    <div class="sub">AI 账单管家 · 说话就能记账</div>
+    <div class="spinner" id="spin"></div>
+    <div class="tip" id="tip">正在连接服务…</div>
+    <button class="retry" id="retry">重新连接</button>
+  </div>
+<script>
+  var TARGET = 'https://www.u4075430.nyat.app:41677/';
+  var tip = document.getElementById('tip');
+  var spin = document.getElementById('spin');
+  var btn = document.getElementById('retry');
+
+  function go() {
+    tip.textContent = '正在连接服务…';
+    btn.classList.remove('show');
+    var probe = new Image();
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      spin.style.display = 'none';
+      tip.textContent = '连不上服务器，请检查网络后重试';
+      btn.classList.add('show');
+    }, 8000);
+    probe.onload = probe.onerror = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      location.replace(TARGET);
+    };
+    probe.src = TARGET + 'favicon.ico?_=' + Date.now();
+    setTimeout(function () { if (!done) { done = true; clearTimeout(timer); location.replace(TARGET); } }, 1200);
+  }
+
+  btn.addEventListener('click', go);
+  go();
+</script>
+</body>
+</html>

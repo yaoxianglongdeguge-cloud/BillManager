@@ -1,0 +1,75 @@
+name: Build iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/mobile-ios.yml'
+
+jobs:
+  build-ios:
+    name: 打包 iOS 无签名 IPA
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 生成 iOS 工程
+        run: npx cap add ios
+
+      - name: 生成图标与启动图
+        run: npx capacitor-assets generate --ios
+
+      - name: 同步网页资源
+        run: npx cap sync ios
+
+      - name: 补充相机与相册权限说明
+        run: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string '拍照记账需要使用相机'" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription '拍照记账需要使用相机'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string '选择账单截图需要访问相册'" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription '选择账单截图需要访问相册'" "$PLIST"
+
+      - name: 编译（不签名）
+        run: |
+          cd ios/App
+          set -o pipefail
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet 2>&1 | tail -40
+
+      - name: 打包成 IPA
+        run: |
+          cd ios/App
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry BillManager-unsigned.ipa Payload
+          ls -lh BillManager-unsigned.ipa
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: BillManager-unsigned-ipa
+          path: mobile/ios/App/BillManager-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
