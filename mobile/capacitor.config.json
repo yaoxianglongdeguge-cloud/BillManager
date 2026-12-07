@@ -6,13 +6,17 @@
     "url": "https://www.u4075430.nyat.app:41677",
     "cleartext": true,
     "androidScheme": "https",
-    "allowNavigation": ["www.u4075430.nyat.app", "10.66.66.2"]
+    "allowNavigation": [
+      "www.u4075430.nyat.app",
+      "10.66.66.2"
+    ]
   },
   "ios": {
     "contentInset": "always"
   },
   "android": {
-    "allowMixedContent": true
+    "allowMixedContent": true,
+    "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "SplashScreen": {
@@ -25,7 +29,8 @@
     },
     "StatusBar": {
       "style": "LIGHT",
-      "backgroundColor": "#0D1629"
+      "backgroundColor": "#0D1629",
+      "overlaysWebView": false
     }
   }
 }

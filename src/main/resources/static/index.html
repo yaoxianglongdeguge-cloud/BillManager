@@ -105,9 +105,10 @@
 
   /* ============ 主框架 ============ */
   #app{
-    position:relative;z-index:1;height:100%;
+    position:relative;z-index:1;height:100%;height:100dvh;
     display:grid;grid-template-columns:252px minmax(0,1fr) 352px;
-    gap:14px;padding:14px;
+    gap:14px;
+    padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
   }
   .panel{
     border-radius:var(--radius);border:1px solid var(--line);
@@ -412,29 +413,40 @@
   .chip:active{transform:scale(.97)}
 
   .menu-btn{display:none}
+  .insight-close,.side-close{display:none}
+  @media (max-width:1240px){ .insight-close{display:grid} }
+  @media (max-width:860px){ .side-close{display:grid} }
 
   /* ---- 响应式 ---- */
   @media (max-width:1240px){
     #app{grid-template-columns:236px minmax(0,1fr)}
     .insight{display:none}
     .insight.open{
-      display:flex;position:fixed;right:14px;top:14px;bottom:14px;width:340px;z-index:60;
+      display:flex;position:fixed;width:340px;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));
+      bottom:calc(14px + env(safe-area-inset-bottom));
       background:linear-gradient(180deg,#131926,#0d1119);box-shadow:var(--shadow);
     }
     .show-insight{display:grid}
   }
   @media (max-width:860px){
-    #app{grid-template-columns:minmax(0,1fr);padding:0;gap:0;width:100%;max-width:100vw}
+    #app{grid-template-columns:minmax(0,1fr);gap:0;width:100%;max-width:100vw;
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
     .oright{border:none;border-radius:0}
     .side{
       position:fixed;left:0;top:0;bottom:0;width:264px;z-index:70;border-radius:0;
       background:linear-gradient(180deg,#121826,#0b0f17);transform:translateX(-102%);
       transition:transform .3s var(--ease);box-shadow:var(--shadow);
+      padding-top:calc(16px + env(safe-area-inset-top));
+      padding-bottom:calc(12px + env(safe-area-inset-bottom));
+      padding-left:calc(12px + env(safe-area-inset-left));
     }
     .side.open{transform:none}
     #app{border-radius:0}
     .menu-btn{display:grid}
-    .chead{padding:12px 14px;min-width:0}
+    .iconbtn{width:38px;height:38px}
+    .menu-btn{width:38px;height:38px}
+    .chead{padding:10px 12px;min-width:0}
     .chead > div{min-width:0;overflow:hidden}
     .chead .t,.chead .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .stream{padding:16px 14px 4px;overflow-x:hidden}
@@ -450,7 +462,11 @@
     .bubble{padding:11px 13px;font-size:13.5px}
     .composer{padding:9px 12px 12px}
     .underrow .kbd{display:none}
-    .insight.open{right:8px;left:8px;top:8px;bottom:8px;width:auto}
+    .insight.open{
+      width:auto;
+      right:calc(8px + env(safe-area-inset-right));left:calc(8px + env(safe-area-inset-left));
+      top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));
+    }
   }
 </style>
 </head>
@@ -495,6 +511,9 @@
         <h1>账单管家</h1>
         <div class="ver">AGENT · v6</div>
       </div>
+      <button class="iconbtn side-close" id="btn-side-close" title="关闭会话列表" style="margin-left:auto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
     <button class="newbtn" id="btn-new">
@@ -567,6 +586,9 @@
     <div class="ihead">
       <h3>账单洞察</h3>
       <div class="right">
+        <button class="iconbtn insight-close" id="btn-insight-close" title="收起面板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
         <select class="mselect" id="month-sel"></select>
         <button class="iconbtn" id="btn-refresh" title="刷新">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>
@@ -1602,8 +1624,74 @@
   $("file-input").onchange = function () { if (this.files && this.files[0]) pickImage(this.files[0]); };
   $("btn-img-clear").onclick = clearImage;
   $("btn-refresh").onclick = function () { loadInsights(S.month || currentMonth()); toast("已刷新", "ok"); };
-  $("btn-insight").onclick = function () { $("insight").classList.toggle("open"); };
-  $("btn-menu").onclick = function () { $("side").classList.toggle("open"); };
+  /* —— 移动端浮层：关闭按钮 / 点空白 / 系统返回键 —— */
+  function openPanel(id) {
+    var el = $(id);
+    if (!el || el.classList.contains("open")) return;
+    el.classList.add("open");
+    return true;
+  }
+  function closePanel(id, pop) {
+    var el = $(id);
+    if (!el || !el.classList.contains("open")) return false;
+    el.classList.remove("open");
+    if (pop !== false) {
+      try {
+        if (history.state && history.state.panel === id) history.back();
+      } catch (e) {}
+    }
+    return true;
+  }
+  function anyPanelOpen() {
+    return ["insight", "side"].some(function (id) {
+      var el = $(id);
+      return el && el.classList.contains("open");
+    });
+  }
+  function closeTopPanel(pop) {
+    var ins = $("insight"), side = $("side");
+    if (ins.classList.contains("open")) return closePanel("insight", pop);
+    if (side.classList.contains("open")) return closePanel("side", pop);
+    return false;
+  }
+
+  $("btn-insight").onclick = function () {
+    var el = $("insight");
+    if (el.classList.contains("open")) { closeTopPanel(false); return; }
+    if (window.innerWidth <= 860) closePanel("side", false);
+    openPanel("insight");
+    try { history.pushState({ panel: "insight" }, ""); } catch (e) {}
+  };
+  $("btn-menu").onclick = function () {
+    var el = $("side");
+    if (el.classList.contains("open")) { closeTopPanel(false); return; }
+    if (window.innerWidth <= 1240) closePanel("insight", false);
+    openPanel("side");
+    try { history.pushState({ panel: "side" }, ""); } catch (e) {}
+  };
+  if ($("btn-insight-close")) $("btn-insight-close").onclick = function () { closeTopPanel(); };
+  if ($("btn-side-close")) $("btn-side-close").onclick = function () { closeTopPanel(); };
+
+  document.addEventListener("click", function (e) {
+    if (window.innerWidth > 1240) return;
+    var t = e.target;
+    var ins = $("insight"), side = $("side");
+    if (ins.classList.contains("open") && !ins.contains(t) && !(t.closest && t.closest("#btn-insight"))) {
+      closePanel("insight");
+      return;
+    }
+    if (side.classList.contains("open") && !side.contains(t) && !(t.closest && t.closest("#btn-menu"))) {
+      closePanel("side");
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeTopPanel();
+  });
+
+  window.addEventListener("popstate", function () {
+    closeTopPanel(false);
+  });
 
   $("month-sel").onchange = function () { loadInsights(this.value); };
 
