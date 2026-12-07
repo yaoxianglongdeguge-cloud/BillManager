@@ -111,7 +111,12 @@ jobs:
       - name: 同步网页资源
         run: npx cap sync android
 
-      - name: 编译 Debug APK（自带调试签名，可直接安装）
+      - name: 使用固定调试签名（保证后续版本可覆盖安装）
+        run: |
+          mkdir -p ~/.android
+          cp android-debug.keystore ~/.android/debug.keystore
+
+      - name: 编译 Debug APK（固定签名，可直接安装）
         run: |
           cd android
           chmod +x gradlew
